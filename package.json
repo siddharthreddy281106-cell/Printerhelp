@@ -1,0 +1,24 @@
+{
+  "name": "printerhelp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QR Print Management System — Frontend & Shared Contracts",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@printerhelp/web",
+    "dev:desktop": "npm run dev --workspace=@printerhelp/desktop",
+    "build:shared": "npm run build --workspace=@printerhelp/shared",
+    "build:web": "npm run build:shared && npm run build --workspace=@printerhelp/web",
+    "build:desktop": "npm run build:shared && npm run build --workspace=@printerhelp/desktop",
+    "build": "npm run build:shared && npm run build --workspace=@printerhelp/web && npm run build --workspace=@printerhelp/desktop",
+    "test": "npm run test --workspace=@printerhelp/shared && npm run test --workspace=@printerhelp/web && npm run test --workspace=@printerhelp/desktop",
+    "typecheck": "npm run typecheck --workspace=@printerhelp/shared && npm run typecheck --workspace=@printerhelp/web && npm run typecheck --workspace=@printerhelp/desktop"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
