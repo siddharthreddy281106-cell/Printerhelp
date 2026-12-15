@@ -1,0 +1,11 @@
+# Enforce clear ownership boundaries in GitHub Pull Requests
+
+/apps/web/              @yo-chan777
+/apps/desktop/src/     @yo-chan777
+/packages/shared/      @yo-chan777 @siddharthreddy281106-cell
+/backend/              @siddharthreddy281106-cell
+/supabase/             @siddharthreddy281106-cell
+/docs/API_DOCUMENTATION.md @yo-chan777 @siddharthreddy281106-cell
+/docs/DATABASE_SCHEMA.md   @yo-chan777 @siddharthreddy281106-cell
+/TASK_BOARD.md         @yo-chan777 @siddharthreddy281106-cell
+/AGENTS.md             @yo-chan777 @siddharthreddy281106-cell
