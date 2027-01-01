@@ -1,28 +1,37 @@
 # Architecture — Printerhelp
 
-## System Components
+This document describes the intended end-to-end architecture. The current repository contains the frontend and shared-contract foundation; backend and native printer integrations are pending.
 
-1. **Customer Web Application (`apps/web`)**
-   - Framework: Next.js (App Router), React 19, TypeScript, Tailwind CSS.
-   - Deployed on Vercel.
-   - Routes:
-     - `/` — Platform entry & order tracking code lookup.
-     - `/shop/[shopCode]` — Unique QR destination per shop: shop details, multi-file upload via signed PUT URLs, per-document printing preferences constrained by printer capabilities, order summary & submission.
-     - `/track/[trackingToken]` — Unguessable token-based order status tracking (no customer account required).
-     - `/admin` — Protected Platform Administration portal.
+## System components
 
-2. **Windows Desktop Application (`apps/desktop`)**
-   - Frontend: React 19, TypeScript, Tailwind CSS, Vite.
-   - Native Shell: Tauri 2 (Rust) targeting Windows 10 and Windows 11.
-   - Capabilities: Shop registration/login, 8-section shop console (Dashboard, New Orders, Printing Queue, Completed Orders, QR Code + PDF Poster export, Printers, Settings, Help), safe integrated document preview, idempotent `APPROVE & PRINT`, offline/reconnection state preservation.
+1. **Customer web application (`apps/web`)**
+   - Next.js (App Router), React, TypeScript and Tailwind CSS.
+   - Intended web hosting: Vercel or an equivalent compatible host.
+   - `/`: platform entry and tracking-code lookup.
+   - `/shop/[shopCode]`: shop-specific QR destination, multi-file upload UI, print preferences and order submission.
+   - `/track/[trackingToken]`: customer order tracking.
+   - `/admin`: platform administration interface; server-side authorization is required.
 
-3. **Central Cloud Backend (`backend/` — Backend Collaborator)**
-   - Supabase (PostgreSQL + Auth + Storage + Realtime) + secure API endpoints.
-   - Authoritative source of order state, RLS tenant isolation, file sanitization/conversion, signed URLs, and 24-hour file retention cleanup.
+2. **Windows desktop application (`apps/desktop`)**
+   - React, TypeScript, Tailwind CSS and Vite, with a Tauri 2 Rust shell.
+   - Interfaces for shop registration/login, dashboard, order queue, completed orders, QR poster export, printer information, settings and help.
+   - A native command contract exists, but Windows printer discovery and physical PDF spooling are not implemented.
 
-4. **Shared Contract (`packages/shared`)**
-   - Single source of truth for TypeScript domain interfaces, status transitions (`ALLOWED_ORDER_TRANSITIONS`), validation rules (`validateOrderFileBatch`, `parsePageRange`, `checkPreferencesAgainstPrinter`), and `API_ROUTES`.
+3. **Central cloud backend (`backend/` — collaborator scope)**
+   - Planned Supabase PostgreSQL, Auth, Storage and Realtime with secure API endpoints.
+   - Intended authority for order state, tenant isolation, server-side file validation/conversion, signed URLs and 24-hour retention cleanup.
+   - No complete backend implementation or production configuration is present on the default branch.
 
-## End-to-End MVP Flow
+4. **Shared contract (`packages/shared`)**
+   - Domain types, status transitions (`ALLOWED_ORDER_TRANSITIONS`), validation helpers (`validateOrderFileBatch`, `parsePageRange`, `checkPreferencesAgainstPrinter`) and `API_ROUTES`.
 
-`Customer Phone -> Scan QR (/shop/[shopCode]) -> Create Upload Session -> Upload to Private Signed URL -> Submit Order -> Cloud Backend Notifies Shop Desktop -> Shop Owner Previews Document -> Collects Cash/UPI -> Clicks APPROVE & PRINT (Idempotent Key) -> Backend Issues Short-Lived Signed Download URL -> Tauri Windows Print Spooler Prints -> Order Status Becomes Completed`
+## Target end-to-end workflow
+
+```text
+Customer phone -> shop-specific QR route -> cloud API creates upload session
+-> private signed upload -> submit order -> shop receives order
+-> shop reviews document and collects cash/UPI directly -> explicit approval
+-> short-lived print download -> Windows print spooler -> order status update
+```
+
+The shared contract defines the integration boundary. UI behavior is not an assurance that storage, permissions, retention, Realtime notifications or native printing already work. See [ROADMAP.md](../ROADMAP.md) for integration milestones.
